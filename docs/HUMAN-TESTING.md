@@ -76,7 +76,7 @@ The result is associated with this workspace and cloud.
 
 Expected result — the reported `.us` rejection is resolved and no government
 configuration silently changes to a commercial endpoint. Record the results
-against [community discussion #5](https://github.com/gabecorsini/atomicentra-sso-toolkit-community/discussions/5).
+against [community discussion #5](https://github.com/gabecorsini/atomicentra-sso-toolkit).
 
 ### H06 — Okta OIDC
 

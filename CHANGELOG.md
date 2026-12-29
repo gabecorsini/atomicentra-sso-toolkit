@@ -10,13 +10,17 @@ Earlier private pre-releases are not carried over. Public versioning starts at
 
 ## [Unreleased]
 
+### Fixed
+
+- Homepage, sidebar, issue-template, and documentation Community links now point to the public repository at https://github.com/gabecorsini/atomicentra-sso-toolkit.
+
 ### Security
 
 - Member OIDC callbacks require the promised authorization-code response, reject front-channel tokens, and keep PKCE, state, and nonce (SEC-01).
 - A known distributed rate-limit denial wins over a timeout or error in the other Upstash dimension (SEC-03).
 - Workspace inactivity warnings are stamped only after Resend accepts the submission, and failure logs record a sanitized error class without recipient addresses (OPS-01).
 
-## [1.0.0] - TBD
+## [1.0.0] - 2026-12-29
 
 First public release of the AtomicEntra SSO Toolkit.
 
