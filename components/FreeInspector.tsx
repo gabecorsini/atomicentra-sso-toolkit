@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Braces, CodeXml, LockKeyhole, Terminal } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { decodeBase64Utf8 } from "@/lib/browser-decode";
 
 // ── JWT helpers ───────────────────────────────────────────────────────────────
 
@@ -90,7 +91,7 @@ function formatTs(epoch: number): string {
 }
 
 function b64UrlDecode(b64: string): string {
-  return atob(b64.replace(/-/g, "+").replace(/_/g, "/"));
+  return decodeBase64Utf8(b64);
 }
 
 interface JwtDecoded {
@@ -153,7 +154,7 @@ function tryDecodeSaml(raw: string): SamlDecoded | null {
   try {
     let xml = raw.trim();
     if (!xml.startsWith("<")) {
-      try { xml = atob(xml); } catch { return null; }
+      try { xml = decodeBase64Utf8(xml); } catch { return null; }
     }
     const parser = new DOMParser();
     const doc = parser.parseFromString(xml, "application/xml");
