@@ -26,7 +26,7 @@ Follow [HUMAN-TESTING.md](HUMAN-TESTING.md) for the full scenario checklist and 
 - [ ] Rehearse a restore of a hosted backup and matching keys into isolated storage. Record recovery time and recovery point using the [restore drill](v1/operations.md#backup-and-restore-drill).
 - [ ] Verify the redesigned decoder and inspector at desktop and phone widths and confirm member SAML evidence cleanup on staging. See the [human testing guide](HUMAN-TESTING.md).
 - [ ] Verify canonical-origin writes and response cache and framing headers through the hosted staging edge. Record cleanup duration and provider submissions before tuning quotas or adding indexes.
-- [ ] Enable new discussion and reply notifications for the maintainer in the [community repository](https://github.com/gabecorsini/atomicentra-sso-toolkit-community) under **Watch → Custom → Discussions** and confirm delivery. The GitHub integration returned 403 for the account subscription.
+- [ ] Enable new discussion and reply notifications for the maintainer in the [community repository](https://github.com/gabecorsini/atomicentra-sso-toolkit) under **Watch → Custom → Discussions** and confirm delivery. The GitHub integration returned 403 for the account subscription.
 - [x] Verify workflow-file push and workflow dispatch permissions. The laboratory branch updated the verification workflow and successfully dispatched a private-repository workflow run.
 
 ## Feature implementation and live acceptance
@@ -220,7 +220,7 @@ result. Live GCC High verification requires access to an appropriate tenant.
 
 **Size.** Medium, subject to live tenant validation.
 
-[Reported OIDC for GCCH issue](https://github.com/gabecorsini/atomicentra-sso-toolkit-community/discussions/5)
+[Reported OIDC for GCCH issue](https://github.com/gabecorsini/atomicentra-sso-toolkit)
 
 ### F24 — Evaluate Continuous Access Evaluation support
 

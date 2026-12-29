@@ -36,7 +36,7 @@ const nav: NavItem[] = [
   { label: "Claims Inspector", href: "/inspector", icon: Search },
   {
     label: "Community",
-    href: "https://github.com/gabecorsini/atomicentra-sso-toolkit-community",
+    href: "https://github.com/gabecorsini/atomicentra-sso-toolkit",
     icon: Users,
     external: true,
   },
