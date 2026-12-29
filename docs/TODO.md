@@ -27,7 +27,7 @@ Follow [HUMAN-TESTING.md](HUMAN-TESTING.md) for the full scenario checklist and 
 - [ ] Verify the redesigned decoder and inspector at desktop and phone widths and confirm member SAML evidence cleanup on staging. See the [human testing guide](HUMAN-TESTING.md).
 - [ ] Verify canonical-origin writes and response cache and framing headers through the hosted staging edge. Record cleanup duration and provider submissions before tuning quotas or adding indexes.
 - [ ] Enable new discussion and reply notifications for the maintainer in the [community repository](https://github.com/gabecorsini/atomicentra-sso-toolkit-community) under **Watch → Custom → Discussions** and confirm delivery. The GitHub integration returned 403 for the account subscription.
-- [x] Verify workflow-file push and workflow dispatch permissions. The laboratory branch updated the verification workflow and successfully dispatched [run 45730680149](https://github.com/gabecorsini/atomic-Entra-SAML-OIDC-testkit/actions/runs/45730680149).
+- [x] Verify workflow-file push and workflow dispatch permissions. The laboratory branch updated the verification workflow and successfully dispatched a private-repository workflow run.
 
 ## Feature implementation and live acceptance
 
@@ -62,10 +62,10 @@ Follow [HUMAN-TESTING.md](HUMAN-TESTING.md) for the full scenario checklist and 
 ## Completed
 
 - [x] Verify live Entra SAML sign-in in staging and production. Both environments passed, as reported on November 25, 2026.
-- [x] Verify release drafts in both repositories. The [successful workflow run](https://github.com/gabecorsini/atomic-Entra-SAML-OIDC-testkit/actions/runs/45724591083) prepared a private pre-release draft. Public versioning starts at 1.0.0.
-- [x] Merge migration and SSO verification into `staging` and promote it to `main`. [PR #10](https://github.com/gabecorsini/atomic-Entra-SAML-OIDC-testkit/pull/10) and [PR #11](https://github.com/gabecorsini/atomic-Entra-SAML-OIDC-testkit/pull/11) landed with passing CI.
-- [x] Verify Codex repository reads, branch pushes, and PR creation. [PR #12](https://github.com/gabecorsini/atomic-Entra-SAML-OIDC-testkit/pull/12) exercised the authenticated staging PR workflow.
-- [x] Address the older SAML metadata DNS and boot-time validator follow-ups. Metadata fetching validates the addresses used by the HTTPS connection, and [PR #4](https://github.com/gabecorsini/atomic-Entra-SAML-OIDC-testkit/pull/4) and [PR #5](https://github.com/gabecorsini/atomic-Entra-SAML-OIDC-testkit/pull/5) covered startup validation.
+- [x] Verify release drafts in both repositories. A successful private-repository workflow run prepared a private pre-release draft. Public versioning starts at 1.0.0.
+- [x] Merge migration and SSO verification into `staging` and promote it to `main`. Private-repository pull requests for migration CI and SSO verification landed with passing CI.
+- [x] Verify Codex repository reads, branch pushes, and PR creation. A private-repository staging pull request exercised the authenticated staging PR workflow.
+- [x] Address the older SAML metadata DNS and boot-time validator follow-ups. Metadata fetching validates the addresses used by the HTTPS connection, and earlier private-repository startup-validation pull requests covered that work.
 
 ## Selected feature specifications
 

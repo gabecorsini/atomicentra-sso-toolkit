@@ -90,6 +90,7 @@ export async function GET(
       nonce,
       code_challenge: codeChallenge,
       code_challenge_method: "S256",
+      ...(member ? { response_type: "code" as const } : {}),
     });
 
     const response = NextResponse.redirect(authUrl);
