@@ -3,7 +3,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Braces, CircleAlert, Fingerprint, 
 import { auth } from "@/auth";
 import { FreeInspector } from "@/components/FreeInspector";
 
-const communityUrl = "https://github.com/gabecorsini/atomicentra-sso-toolkit-community";
+const communityUrl = "https://github.com/gabecorsini/atomicentra-sso-toolkit";
 
 export default async function Home() {
   const session = await auth();

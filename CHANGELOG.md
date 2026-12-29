@@ -10,6 +10,10 @@ Earlier private pre-releases are not carried over. Public versioning starts at
 
 ## [Unreleased]
 
+### Fixed
+
+- Homepage, sidebar, issue-template, and documentation Community links now point to the public repository at https://github.com/gabecorsini/atomicentra-sso-toolkit.
+
 ### Security
 
 - Member OIDC callbacks require the promised authorization-code response, reject front-channel tokens, and keep PKCE, state, and nonce (SEC-01).
