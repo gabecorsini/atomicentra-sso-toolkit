@@ -1,0 +1,1 @@
+ALTER TABLE `saml_configs` ADD `want_encrypted_assertions` integer DEFAULT 0 NOT NULL;

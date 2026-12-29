@@ -1,0 +1,8 @@
+AtomicEntra SSO Toolkit
+Copyright 2026 Gabe Corsini
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full license text.
+
+Third-party software used by this project remains under its own licenses.
+Dependency names and versions are listed in package.json and package-lock.json.

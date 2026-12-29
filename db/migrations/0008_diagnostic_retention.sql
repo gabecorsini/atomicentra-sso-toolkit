@@ -1,0 +1,1 @@
+ALTER TABLE `auth_attempts` ADD `details_saved` integer DEFAULT false NOT NULL;

@@ -1,0 +1,176 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+
+    /* RGB channels support Tailwind opacity modifiers without a second palette. */
+    --background: 10 10 11;
+    --card: 17 18 21;
+    --border: 36 38 45;
+    --foreground: 244 244 246;
+    --muted-foreground: 156 163 175;
+    --primary: 223 241 64;
+    --success: 0 230 118;
+    --destructive: 255 59 48;
+    --caution: 245 158 11;
+    --metadata: 107 114 128;
+    --terminal: 7 7 8;
+
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --primary-foreground: var(--background);
+    --secondary: var(--card);
+    --secondary-foreground: var(--foreground);
+    --muted: var(--card);
+    --accent: var(--primary);
+    --accent-foreground: var(--background);
+    --destructive-foreground: var(--background);
+    --input: var(--border);
+    --ring: var(--primary);
+    --radius: 2px;
+
+    --atomic-bg: rgb(var(--background));
+    --atomic-panel: rgb(var(--card));
+    --atomic-panel-strong: rgb(var(--card));
+    --atomic-border: rgb(var(--border));
+    --atomic-border-strong: rgb(var(--metadata));
+    --atomic-text: rgb(var(--foreground));
+    --atomic-muted: rgb(var(--muted-foreground));
+    --atomic-dim: rgb(var(--metadata));
+    --atomic-accent: rgb(var(--primary));
+    --atomic-accent-strong: rgb(var(--primary));
+    --atomic-pass: rgb(var(--success));
+    --atomic-fail: rgb(var(--destructive));
+    --atomic-caution: rgb(var(--caution));
+    --atomic-terminal: rgb(var(--terminal));
+    --atomic-grid: rgb(var(--border) / 0.42);
+  }
+
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground font-sans; }
+  h1, h2, h3, h4 { letter-spacing: -0.02em; }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--atomic-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--atomic-accent);
+    color: var(--atomic-bg);
+  }
+}
+
+@layer components {
+  .atomic-panel {
+    background: var(--atomic-panel);
+    border: 1px solid var(--atomic-border);
+  }
+
+  .atomic-label {
+    @apply font-mono text-xs font-medium uppercase tracking-technical text-muted-foreground;
+  }
+
+  .atomic-button, .btn-pill {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 border bg-card px-4 py-2 font-mono text-xs font-semibold uppercase tracking-technical text-foreground;
+    border-radius: var(--radius);
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+
+  .atomic-button:hover, .btn-pill:hover {
+    @apply border-primary text-primary;
+  }
+
+  .atomic-button-primary, .btn-pill-primary {
+    @apply border-primary bg-primary text-primary-foreground;
+  }
+
+  .atomic-button-primary:hover, .btn-pill-primary:hover {
+    @apply bg-primary/90 text-primary-foreground;
+  }
+
+  .atomic-button:disabled, .btn-pill:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .atomic-input {
+    @apply min-w-0 max-w-full border border-input bg-terminal px-3 py-2 text-foreground placeholder:text-muted-foreground;
+    border-radius: var(--radius);
+  }
+
+  .atomic-status {
+    @apply inline-flex items-center gap-2 border px-2 py-1 font-mono text-xs font-medium uppercase tracking-technical text-muted-foreground;
+    border-radius: var(--radius);
+  }
+
+  .atomic-status[data-tone="pass"] { @apply border-success/40 bg-success/5 text-success; }
+  .atomic-status[data-tone="fail"] { @apply border-destructive/50 bg-destructive/5 text-destructive; }
+  .atomic-status[data-tone="caution"] { @apply border-caution/40 bg-caution/5 text-caution; }
+
+  .atomic-caution {
+    @apply atomic-panel border-l-[3px] border-l-caution;
+    background-image: repeating-linear-gradient(135deg, transparent 0 10px, rgb(var(--caution) / 0.045) 10px 11px);
+  }
+
+  .terminal-input {
+    @apply atomic-input block min-h-28 w-full resize-y bg-terminal p-4 font-mono text-sm leading-relaxed;
+    background-image: radial-gradient(rgb(var(--border) / 0.6) 0.65px, transparent 0.65px);
+    background-size: 8px 8px;
+  }
+
+  .terminal-output {
+    @apply min-w-0 max-w-full overflow-auto bg-terminal font-mono text-xs leading-relaxed text-muted-foreground;
+  }
+
+  .atomic-segments {
+    @apply grid w-full grid-cols-2 divide-x border bg-terminal sm:w-fit;
+  }
+
+  .atomic-segment {
+    @apply flex min-h-11 items-center justify-center gap-2 px-3 py-2 text-center font-mono text-xs font-medium uppercase tracking-technical text-muted-foreground sm:px-4;
+  }
+
+  .atomic-segment:hover { @apply text-foreground; }
+  .atomic-segment[aria-selected="true"] { @apply bg-primary text-primary-foreground; }
+  .atomic-segment:focus-visible { z-index: 1; outline-offset: -3px; }
+  .atomic-segment[aria-selected="true"]:focus-visible { outline-color: var(--atomic-bg); }
+
+  .atomic-disclosure {
+    @apply min-h-11 cursor-pointer px-4 py-3 font-mono text-xs font-medium uppercase tracking-technical text-muted-foreground;
+  }
+
+  .atomic-disclosure:hover { @apply text-foreground; }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+
+  .blueprint-grid {
+    background-image: linear-gradient(var(--atomic-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--atomic-grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .blueprint-crosshairs {
+    position: relative;
+  }
+
+  .blueprint-crosshairs::before,
+  .blueprint-crosshairs::after {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    z-index: 1;
+    content: "";
+    pointer-events: none;
+    background: linear-gradient(var(--atomic-dim), var(--atomic-dim)) center / 11px 1px no-repeat,
+      linear-gradient(var(--atomic-dim), var(--atomic-dim)) center / 1px 11px no-repeat;
+  }
+
+  .blueprint-crosshairs::before { top: -6px; left: -6px; }
+  .blueprint-crosshairs::after { right: -6px; bottom: -6px; }
+}

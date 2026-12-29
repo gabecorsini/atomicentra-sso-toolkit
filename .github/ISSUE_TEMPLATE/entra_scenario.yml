@@ -1,0 +1,58 @@
+name: Entra scenario request
+description: Request support or documentation for a Microsoft Entra sign-in scenario.
+title: "[Entra scenario]: "
+labels: ["entra-scenario"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for Entra-specific test scenarios, tenant configurations,
+        or migration cases. Use a test tenant. Do not paste real tokens,
+        certificates with private keys, or personal user data.
+  - type: dropdown
+    id: cloud
+    attributes:
+      label: Entra cloud
+      options:
+        - Commercial
+        - GCC High / US Government
+        - Other sovereign cloud
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: protocol
+    attributes:
+      label: Protocol
+      options:
+        - SAML
+        - OIDC
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Scenario
+      description: What should a tester be able to configure, run, and inspect?
+      placeholder: Example: app-role claim missing after PIM activation; SAML signing certificate rollover; External ID user flow.
+    validations:
+      required: true
+  - type: textarea
+    id: entra_config
+    attributes:
+      label: Entra configuration
+      description: App registration or enterprise app settings that matter (redirect URI type, assignment required, claims, certificates). Use placeholders such as contoso.onmicrosoft.com.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current toolkit behavior
+      description: What happens today, including error codes such as AADSTS50011 if relevant.
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true

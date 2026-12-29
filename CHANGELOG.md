@@ -1,0 +1,45 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project uses [Semantic Versioning](https://semver.org/).
+
+Earlier private pre-releases are not carried over. Public versioning starts at
+1.0.0.
+
+## [Unreleased]
+
+## [1.0.0] - TBD
+
+First public release of the AtomicEntra SSO Toolkit.
+
+### Added
+
+- Entra-first SAML and OIDC test workspace with live sign-in, claims
+  inspection, and claim-rule evaluation.
+- SSO Laboratory profiles, request options, provider preflight, and
+  before/after comparison.
+- Workspace member sign-in with optional custom domain, claim enforcement,
+  and Entra app-role based delegated admin or owner access.
+- Browser decoder for pasted JWTs or SAML samples.
+- Optional SAML assertion encryption and signed AuthnRequests.
+- GitHub OAuth for workspace owners, with `AUTH_GITHUB_ID` /
+  `AUTH_GITHUB_SECRET` accepted when `GITHUB_CLIENT_ID` /
+  `GITHUB_CLIENT_SECRET` are unset.
+- Optional Resend email sign-in.
+- Apache-2.0 license, community health files, security reporting, and
+  privacy documentation.
+- Dependabot weekly updates for npm and GitHub Actions, targeting `staging`.
+- gitleaks secret scanning on pull requests and pushes to `staging` and
+  `main`.
+
+### Security
+
+- Dependency security fixes for high-severity npm audit findings.
+- GitHub OAuth tokens are not retained after sign-in. New account links store
+  provider identifiers only.
+- Verify CI scans the commit range for secrets.
+
+[Unreleased]: https://github.com/gabecorsini/atomicentra-sso-toolkit/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/gabecorsini/atomicentra-sso-toolkit/releases/tag/v1.0.0

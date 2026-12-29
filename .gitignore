@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.next.bak*/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.tsbuildinfo
+.env*
+!.env.example
+*.node
+dist/
+.turbo/
+.hermes/

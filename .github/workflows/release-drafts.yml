@@ -1,0 +1,45 @@
+name: Prepare release drafts
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release tag, for example v1.0.0
+        type: string
+        required: true
+      deployed_sha:
+        description: Full Git commit SHA shown on the verified Vercel production deployment
+        type: string
+        required: true
+      public_notes:
+        description: Public-facing changes for the community release
+        type: string
+        required: true
+
+concurrency:
+  group: toolkit-release-drafts
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    name: Draft private and community releases
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Prepare drafts
+        env:
+          PRIVATE_RELEASE_TOKEN: ${{ github.token }}
+          COMMUNITY_RELEASE_TOKEN: ${{ secrets.COMMUNITY_RELEASE_TOKEN }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          DEPLOYED_SHA: ${{ inputs.deployed_sha }}
+          PUBLIC_NOTES: ${{ inputs.public_notes }}
+        run: bash scripts/prepare-release-drafts.sh

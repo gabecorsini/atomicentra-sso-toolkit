@@ -1,0 +1,58 @@
+title = "atomic-entra gitleaks config"
+
+[extend]
+useDefault = true
+
+# Known test fixtures and placeholders only. Each entry is path- and regex-scoped.
+
+[[allowlists]]
+description = "Inspector JWT placeholder, not a live token"
+condition = "AND"
+paths = ['''(?:^|/)components/FreeInspector\.tsx$''']
+regexTarget = "match"
+regexes = ['''eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9\.\.\.''']
+
+[[allowlists]]
+description = "Documented .env.example placeholders"
+condition = "AND"
+paths = ['''(?:^|/)\.env\.example$''']
+regexTarget = "match"
+regexes = [
+  '''your-auth-token''',
+  '''your-github-client-id''',
+  '''your-github-client-secret''',
+  '''your-nextauth-secret-32-chars-min''',
+  '''your-upstash-token''',
+  '''your-64-char-hex-key''',
+]
+
+[[allowlists]]
+description = "QA fixture credential placeholders"
+condition = "AND"
+paths = ['''(?:^|/)scripts/qa-[^/]+\.(?:ts|mjs)$''']
+regexTarget = "match"
+regexes = [
+  '''fixture-db-token''',
+  '''fixture-client-secret''',
+  '''fixture-cron-secret''',
+  '''fixture-auth-github-secret''',
+  '''fixture-api-key''',
+]
+
+[[allowlists]]
+description = "Laboratory fixture URI used to assert credential-bearing issuer URLs are rejected"
+condition = "AND"
+paths = ['''(?:^|/)scripts/qa-laboratory\.ts$''']
+regexTarget = "match"
+regexes = ['''https://user:password@login\.microsoftonline\.us/tenant/v2\.0''']
+
+[[allowlists]]
+description = "node-forge package identifier, not a credential"
+condition = "AND"
+paths = [
+  '''(?:^|/)package\.json$''',
+  '''(?:^|/)lib/rsa\.ts$''',
+  '''(?:^|/)next\.config\.js$''',
+]
+regexTarget = "match"
+regexes = ['''node-forge''']

@@ -1,0 +1,17 @@
+# Threat model
+
+Protect workspace configuration, private keys, client and GitHub credentials, session bearers, rule decisions, diagnostics and availability. The highest-consequence transition is from externally supplied claims to a locally privileged session. A valid signature only identifies an assertion from the configured issuer. The owner chooses whom to trust within that workspace.
+
+| STRIDE / boundary | Threat and control traced on main | Residual / decision |
+|---|---|---|
+| Spoofing, IdP → callback | Browser state, nonce/PKCE, signed SAML element, issuer, recipient and time checks | Require explicit OIDC response contract (SEC-01). Verify rollover and issuer exactness. |
+| Tampering, browser → admin | Session-derived workspace, owner-only policy writes, Origin check in mutation APIs | `lib/csrf.ts` compares host including port using forwarded host. Verify trusted edge replacement, scheme and HTTPS enforcement. |
+| Elevation, member → delegate | Exact configured role, matching local assignment, passing rules, enabled provider and live revision | IdP role changes become visible at fresh sign-in. Local grant changes can affect a still-valid role-bearing session. Exercise this distinction. Staging extends ownership semantics. |
+| Disclosure, workspace A → B | Inspector checks attempt workspace before render, history scopes query, API denies mismatches | API distinguishes foreign from missing identifiers. Push workspace into predicate and use a common missing result when revisiting access. No cross-workspace payload disclosure confirmed. |
+| Disclosure, service → storage and logs | GCM for two secret classes, seven-day attempt cleanup, free decoder runs in browser | Owner credentials have different retention (SEC-02). Failed warning logs include recipient. Backups and log retention need separate verification. |
+| Tampering / disclosure, service → configured endpoint | HTTPS URL policy, connection-time DNS lookup, public-IP filtering, bounded SAML download, token endpoint origin restriction | Owner authorizes an external trust anchor. Exercise actual resolver/agent/redirect behavior for every library upgrade. TLS alone cannot establish an issuer's organizational legitimacy. |
+| DoS, internet → service | SAML form stream capped at 256 KiB, request state expires, outgoing socket time/bytes bounded, Upstash and fixed-size local buckets | SEC-03 covers degraded distributed limits. Public metadata reads and policy lookups also cost DB/CPU. Benchmark at expected traffic. |
+| Repudiation, admin → policy | Revision changes invalidate older sessions, attempt and rule records explain decisions | Revision alone gives no actor/action history. Collect sanitized grant, revoke and trust-change events with workspace, actor class, timestamp and outcome. |
+| Tampering, deployment → storage | Reviewed migrations, CI drift check, authenticated cleanup | Test restore with matching encryption keys. Rehearse warning failure before automatic deletion (OPS-01). |
+
+Rendering uses React text in inspected claim paths. Raw XML and claim values must continue to be treated as text. Parameter-bound queries and Drizzle predicates appear in sampled access paths. No general XSS, SQL injection, signature bypass or open redirect conclusion follows from those samples. Enforce transport and response headers at deployment and verify actual responses privately. No production probing was performed.

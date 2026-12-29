@@ -1,0 +1,19 @@
+# Prioritized roadmap
+
+Effort is relative to this codebase: S is a bounded handler or UI correction, M spans persistence or two flows, L adds a separately operated capability. This ordering augments the existing staging TODO and human acceptance list.
+
+| Phase / initiative | Reason and dependency | Outcome / effort / principal risk | Measurable exit |
+|---|---|---|---|
+| P0 MVP · bind OIDC contract (SEC-01) | Protocol result precedes privileged session; reconcile staged max_age | Code-only member callback, strict issuer identity / M / legacy configs | Valid code signs in; nonconforming success produces no login; mismatched issuer rejected; existing error path works. |
+| P0 MVP · minimize owner credential storage (SEC-02) | Can run alongside contract work after account-mapping inventory | Smaller DB disclosure impact / M / owner recovery regression | Synthetic new and returning owner work; account link retains IDs only as required; reviewed legacy cleanup and backup plan. |
+| P0 MVP · staged promotion evidence | Depends on contract and scrutiny of PRs 12–14. Existing staging TODO owns this task | Trust expansion supported by evidence / M / environment drift | Record migration 0006/0007 checks, fresh role + local grant, removal, owner recovery and callback smoke with sanitized H-series results. Explicit ops GO. |
+| P1 MVP · deterministic quota decisions (SEC-03) | Preserve staged client-IP fix | Known denials survive partial outages / S / availability policy | Stubbed dependency outcome matrix passes; operator sees degraded mode. |
+| P1 MVP · reliable warning and expiry (OPS-01) | Independent; needs delivery stub and synthetic dates | Accurate warning status / S / deleted inactive workspace | Failed acceptance remains retryable; success stamped once per ordinary run; logs contain no recipient. |
+| P1 MVP · evidence model (LAB-01) | Depends on OIDC contract and staged snapshot reader inventory | Source-tagged current runs, compatible history / M / breaking comparisons | Conflicting values visible with origins; legacy mixed snapshot labeled; no new bearer storage. |
+| P1 MVP · recovery and migration rehearsal (ARC-01) | Inventory wrapping keys and existing storage versions | Restorable encrypted data / M / inaccessible old credentials | Restore disposable copy with matching keys; test mixed reads, interruption and rollback before rotating. |
+| P2 core · confirm first end-to-end teaching path | Depends on evidence model and staging profiles | Reuse staged preflight, compare, PIM and failure guidance / M / confusing privileged claims with effective access | Beginner completes one positive and one denied flow; expert explains change in evidence and session decision; keyboard flow checked. |
+| P3 optional · SCIM synthetic lifecycle | Requires separate credential namespace, quotas, teardown and workspace scope | Provision, deactivate and explain access separately / L / stale or cross-workspace objects | Idempotence and denial across two workspaces; deactivation visible without implicit account linking. |
+| P3 optional · workload identity | Depends on explicit resource audience and independent credentials | One read-only workload experiment / L / unintended directory privilege | Human-only operations deny workload principals; teardown and cost bound demonstrated. |
+| P4 exploration · CAE and delegated resource client | Existing staging feasibility document and resource-owner agreement | Feasibility decision / M / absent compatible resource or tenant | Document audience, challenge support, minimum scopes and private acceptance fixture before scheduling implementation. |
+
+**First milestone:** complete both P0 implementation contracts, reconcile staging and produce a defensible promotion decision. Neither a new protocol nor broader public exposure is needed to demonstrate this milestone.

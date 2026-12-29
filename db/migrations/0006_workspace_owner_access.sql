@@ -1,0 +1,1 @@
+ALTER TABLE `workspace_members` ADD `owner_assigned` integer DEFAULT false NOT NULL;

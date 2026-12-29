@@ -1,0 +1,66 @@
+name: Bug report
+description: Report a defect in the toolkit application or documentation.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing a bug. Do not include secrets, real tokens, private keys,
+        or personal data. Use a test tenant and synthetic identities.
+        Security issues belong in GitHub private vulnerability reporting, not here.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the unexpected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      placeholder: |
+        1. Sign in and open ...
+        2. Configure ...
+        3. Run ...
+    validations:
+      required: true
+  - type: dropdown
+    id: protocol
+    attributes:
+      label: Protocol
+      options:
+        - SAML
+        - OIDC
+        - Both
+        - Not protocol-specific
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Tag, branch, or commit SHA if known.
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Where did you see this?
+      options:
+        - Hosted toolkit (ssotoolkit.atomicentra.com)
+        - Self-hosted
+        - Local development
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Redact secrets, tokens, and personal identifiers.
+      render: shell

@@ -1,0 +1,15 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "review/v1-audit-handbook": false,
+      "staging": false,
+      "main": false
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/workspace-cleanup",
+      "schedule": "0 8 * * *"
+    }
+  ]
+}
