@@ -16,7 +16,7 @@ Earlier private pre-releases are not carried over. Public versioning starts at
 - A known distributed rate-limit denial wins over a timeout or error in the other Upstash dimension (SEC-03).
 - Workspace inactivity warnings are stamped only after Resend accepts the submission, and failure logs record a sanitized error class without recipient addresses (OPS-01).
 
-## [1.0.0] - TBD
+## [1.0.0] - 2026-12-29
 
 First public release of the AtomicEntra SSO Toolkit.
 
