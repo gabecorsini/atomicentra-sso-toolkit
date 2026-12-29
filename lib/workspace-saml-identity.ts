@@ -31,13 +31,63 @@ function parseRoot(xml: string, namespace: string, name: string) {
   return root;
 }
 
-function directChild(parent: Element, namespace: string, name: string) {
-  const matches = Array.from(parent.childNodes).filter((node): node is Element => {
+function directChildren(parent: Element, namespace: string, name: string) {
+  return Array.from(parent.childNodes).filter((node): node is Element => {
     const element = node as Element;
     return element.nodeType === 1 && element.namespaceURI === namespace && element.localName === name;
   });
+}
+
+function directChild(parent: Element, namespace: string, name: string) {
+  const matches = directChildren(parent, namespace, name);
   if (matches.length !== 1) throw new Error(`Expected one ${name} in SAML ${parent.localName}`);
   return matches[0];
+}
+
+function optionalDirectChild(parent: Element, namespace: string, name: string) {
+  const matches = directChildren(parent, namespace, name);
+  if (matches.length > 1) throw new Error(`Expected at most one ${name} in SAML ${parent.localName}`);
+  return matches[0] ?? null;
+}
+
+function attributeValue(element: Element, name: string) {
+  const value = element.getAttribute(name)?.trim();
+  return value ? value : null;
+}
+
+function elementText(element: Element) {
+  const value = element.textContent?.trim();
+  return value ? value : null;
+}
+
+export type SamlAuthnStatement = {
+  authnInstant: string | null;
+  sessionIndex: string | null;
+  sessionNotOnOrAfter: string | null;
+  authnContextClassRef: string | null;
+};
+
+const emptyAuthnStatement: SamlAuthnStatement = {
+  authnInstant: null,
+  sessionIndex: null,
+  sessionNotOnOrAfter: null,
+  authnContextClassRef: null,
+};
+
+/** Read AuthnStatement fields from a signature-verified assertion only. */
+export function extractSamlAuthnStatement(assertionXml: string): SamlAuthnStatement {
+  const assertion = parseRoot(assertionXml, assertionNamespace, "Assertion");
+  const statement = optionalDirectChild(assertion, assertionNamespace, "AuthnStatement");
+  if (!statement) return { ...emptyAuthnStatement };
+
+  const context = optionalDirectChild(statement, assertionNamespace, "AuthnContext");
+  const classRef = context ? optionalDirectChild(context, assertionNamespace, "AuthnContextClassRef") : null;
+  return {
+    authnInstant: attributeValue(statement, "AuthnInstant"),
+    sessionIndex: attributeValue(statement, "SessionIndex"),
+    sessionNotOnOrAfter: attributeValue(statement, "SessionNotOnOrAfter"),
+    authnContextClassRef: classRef ? elementText(classRef) : null,
+  };
 }
 
 function verifiedElement(xml: string, element: Element, certs: string[]) {
@@ -123,7 +173,8 @@ export async function verifyWorkspaceSamlAssertion(input: {
     throw new Error("Invalid SAML subject confirmation");
   }
 
-  if (!member) return { extracted, identity: null };
+  const authn = extractSamlAuthnStatement(assertion);
+  if (!member) return { extracted, identity: null, authn };
   const objectId = firstString(attributes["http://schemas.microsoft.com/identity/claims/objectidentifier"]);
   const persistentNameId = fields.format === "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent"
     ? firstString(fields.nameId) : undefined;
@@ -137,5 +188,6 @@ export async function verifyWorkspaceSamlAssertion(input: {
       subject,
       roles: stringRoles(attributes["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"]),
     },
+    authn,
   };
 }

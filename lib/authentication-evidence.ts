@@ -17,7 +17,7 @@ export function authenticationEvidence(claims: Record<string, unknown>, samlMeta
     groups: groups ?? [],
     groupOverage,
     amr: claims.amr ?? null, acr: claims.acr ?? claims.acrs ?? null,
-    authTime: claims.auth_time ?? null, issuedAt: claims.iat ?? null, expiresAt: claims.exp ?? null,
+    authTime: claims.auth_time ?? samlMeta?.authnInstant ?? null, issuedAt: claims.iat ?? null, expiresAt: claims.exp ?? null,
     samlContext: samlMeta?.authnContextClassRef ?? null,
     samlNotBefore: samlMeta?.notBefore ?? null, samlNotOnOrAfter: samlMeta?.notOnOrAfter ?? null,
     source: samlMeta ? "Verified SAML assertion" : "Verified OIDC ID token",
