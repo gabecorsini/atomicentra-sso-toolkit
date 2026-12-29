@@ -38,6 +38,12 @@ npm run qa:instrumentation
 ./node_modules/.bin/esbuild scripts/qa-workspace-sso.ts \
   --bundle --platform=node --packages=external --outfile=.next/qa-workspace-sso.cjs
 node .next/qa-workspace-sso.cjs
+./node_modules/.bin/esbuild scripts/qa-saml-authn-statement.ts \
+  --bundle --platform=node --packages=external --outfile=.next/qa-saml-authn-statement.cjs
+node .next/qa-saml-authn-statement.cjs
+./node_modules/.bin/esbuild scripts/qa-browser-decode.ts \
+  --bundle --platform=node --packages=external --outfile=.next/qa-browser-decode.cjs
+node .next/qa-browser-decode.cjs
 ./node_modules/.bin/esbuild scripts/qa-laboratory.ts \
   --bundle --platform=node --packages=external --outfile=.next/qa-laboratory.cjs
 node .next/qa-laboratory.cjs

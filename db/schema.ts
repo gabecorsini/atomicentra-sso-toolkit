@@ -187,8 +187,8 @@ export const authAttempts = sqliteTable("auth_attempts", {
   claimsJson: text("claims_json").notNull().default("{}"),
   // JSON string: [{ruleId, claimName, operator, expected, actual, pass}]
   rulesResultsJson: text("rules_results_json").notNull().default("[]"),
-  // JSON string with SAML assertion metadata (nameID, conditions, audience, authnContextClassRef)
-  // Populated for encrypted assertions where rawSamlResponse can't be regex-parsed
+  // JSON string with SAML assertion metadata (nameID, conditions, audience, AuthnStatement fields)
+  // Populated from the signature-verified assertion, including encrypted assertions
   samlMetaJson: text("saml_meta_json"),
   overallPass: integer("overall_pass", { mode: "boolean" }).notNull().default(false),
   errorMessage: text("error_message"),

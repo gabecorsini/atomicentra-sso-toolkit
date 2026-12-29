@@ -173,18 +173,20 @@ export async function POST(
 
     stage = "claims";
     identity = result.identity;
-    const { attributes: attrs, nameID: nameId, conditions, audience, sessionIndex } = result.extracted;
+    const { attributes: attrs, nameID: nameId, conditions, audience } = result.extracted;
     claims = normalizeSamlAttributes(attrs ?? {});
     if (nameId) claims["nameID"] = nameId;
 
-    // Store assertion metadata separately so inspector can show it even for encrypted assertions
-    const authnCtx = result.extracted.authnContextClassRef ?? sessionIndex?.authnContextClassRef;
+    // Store verified AuthnStatement metadata so inspector can show it even for encrypted assertions
     samlMeta = {
       nameID: nameId ?? null,
       notBefore: conditions?.notBefore ?? null,
       notOnOrAfter: conditions?.notOnOrAfter ?? null,
       audience: Array.isArray(audience) ? audience : audience ? [audience] : null,
-      authnContextClassRef: authnCtx ?? null,
+      authnContextClassRef: result.authn.authnContextClassRef,
+      authnInstant: result.authn.authnInstant,
+      sessionIndex: result.authn.sessionIndex,
+      sessionNotOnOrAfter: result.authn.sessionNotOnOrAfter,
     };
 
     // Run assertion rules
