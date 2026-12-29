@@ -4,6 +4,13 @@ import { WorkspaceWarningEmail } from "@/emails/workspace-warning";
 
 const FROM = process.env.RESEND_FROM_EMAIL ?? "SSO Toolkit <noreply@atomicentra.com>";
 
+export class WarningEmailSubmissionError extends Error {
+  constructor() {
+    super("Warning email submission was not accepted");
+    this.name = "WarningEmailSubmissionError";
+  }
+}
+
 export async function sendWorkspaceWarningEmail({
   toEmail,
   userName,
@@ -28,5 +35,5 @@ export async function sendWorkspaceWarningEmail({
     subject: `Your workspace "${workspaceName}" will be deleted on ${deletionDate}`,
     html,
   });
-  if (error || !data?.id) throw new Error("Warning email submission was not accepted");
+  if (error || !data?.id) throw new WarningEmailSubmissionError();
 }

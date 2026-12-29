@@ -96,6 +96,7 @@ async function checkOidc(workspaceId: string) {
   const originalTrustedHeader = process.env.TRUSTED_CLIENT_IP_HEADER;
   process.env.TRUSTED_CLIENT_IP_HEADER = "x-fixture-ip";
   const fixtureIp = { "x-fixture-ip": "192.0.2.77" };
+  const rejectionIp = { "x-fixture-ip": "192.0.2.78" };
   // Route only this fixture's logical HTTPS origin to its ephemeral loopback transport.
   https.request = ((url: string, options: RequestOptions) => {
     const destination = new URL(url);
@@ -115,8 +116,8 @@ async function checkOidc(workspaceId: string) {
     await assert.rejects(discoverOidcProvider({ issuerUrl: issuer, authorizeUrl: null, tokenUrl: null }), /issuer mismatch/);
     advertisedIssuer = issuer;
 
-    const begin = async () => {
-      const initiated = await oidcStart(new NextRequest(`${base}/sp/${workspaceId}/oidc/initiate?mode=member`, { headers: fixtureIp }), {
+    const begin = async (headers: Record<string, string> = fixtureIp) => {
+      const initiated = await oidcStart(new NextRequest(`${base}/sp/${workspaceId}/oidc/initiate?mode=member`, { headers }), {
         params: Promise.resolve({ workspaceId }),
       });
       const location = initiated.headers.get("location");
@@ -125,6 +126,8 @@ async function checkOidc(workspaceId: string) {
       assert.equal(authorize.searchParams.get("prompt"), "login");
       assert.equal(authorize.searchParams.get("max_age"), "300");
       assert.equal(authorize.searchParams.get("login_hint"), "qa@example.test");
+      assert.equal(authorize.searchParams.get("response_type"), "code");
+      assert.equal(authorize.searchParams.get("code_challenge_method"), "S256");
       nonce = authorize.searchParams.get("nonce");
       challenge = authorize.searchParams.get("code_challenge");
       const state = authorize.searchParams.get("state");
@@ -133,11 +136,30 @@ async function checkOidc(workspaceId: string) {
       return { cookie, state };
     };
 
-    async function callback({ cookie, state }: Awaited<ReturnType<typeof begin>>, fields: Record<string, string>) {
+    async function callback(
+      { cookie, state }: Awaited<ReturnType<typeof begin>>,
+      fields: Record<string, string>,
+      fragment = "",
+    ) {
       const query = new URLSearchParams({ ...fields, state });
-      return oidcCallback(new NextRequest(`${redirectUri}?${query}`, {
+      const hash = fragment ? `#${fragment}` : "";
+      return oidcCallback(new NextRequest(`${redirectUri}?${query}${hash}`, {
         headers: { ...fixtureIp, cookie: `${oidcStateCookie(workspaceId)}=${encodeURIComponent(cookie)}` },
       }), { params: Promise.resolve({ workspaceId }) });
+    }
+
+    async function rejectedCallback(fields: Record<string, string>, fragment = "") {
+      const started = await begin(rejectionIp);
+      const query = new URLSearchParams({ ...fields, state: started.state });
+      const hash = fragment ? `#${fragment}` : "";
+      return oidcCallback(new NextRequest(`${redirectUri}?${query}${hash}`, {
+        headers: { ...rejectionIp, cookie: `${oidcStateCookie(workspaceId)}=${encodeURIComponent(started.cookie)}` },
+      }), { params: Promise.resolve({ workspaceId }) });
+    }
+
+    async function assertRejectedMemberCallback(response: Awaited<ReturnType<typeof callback>>) {
+      assert.equal(response.cookies.has(workspaceSessionCookie), false);
+      assert.match(response.headers.get("location") ?? "", /error=authentication/);
     }
 
     const signIn = async () => {
@@ -148,11 +170,20 @@ async function checkOidc(workspaceId: string) {
       return session;
     }
 
-    for (const fields of [{}, { error: "access_denied" }]) {
-      const response = await callback(await begin(), fields as Record<string, string>);
-      assert.equal(response.cookies.has(workspaceSessionCookie), false);
-      assert.match(response.headers.get("location") ?? "", /error=authentication/);
+    await assertRejectedMemberCallback(await rejectedCallback({ error: "access_denied", error_description: "The user cancelled authentication" }));
+    const unexpectedSuccesses: Record<string, string>[] = [
+      {},
+      { id_token: "front-channel-id-token" },
+      { access_token: "front-channel-access-token", token_type: "Bearer" },
+      { code: "qa-code", id_token: "hybrid-id-token" },
+    ];
+    for (const fields of unexpectedSuccesses) {
+      await assertRejectedMemberCallback(await rejectedCallback(fields));
     }
+    await assertRejectedMemberCallback(await rejectedCallback(
+      {},
+      "id_token=front-channel-id-token&access_token=front-channel-access-token&token_type=Bearer",
+    ));
     assert.equal(exchanges, 0);
 
     const initial = await signIn();
@@ -501,6 +532,16 @@ async function main() {
   await checkOidc(workspaceId);
 
   const rateRequest = new NextRequest(base, { headers: { "x-forwarded-for": "198.51.100.1" } });
+  assert.equal(process.env.UPSTASH_REDIS_REST_URL, undefined);
+  assert.equal(process.env.UPSTASH_REDIS_REST_TOKEN, undefined);
+  const previousTrustedHeader = process.env.TRUSTED_CLIENT_IP_HEADER;
+  process.env.TRUSTED_CLIENT_IP_HEADER = "x-fixture-ip";
+  try {
+    assert.equal((await checkRateLimit(new NextRequest(base, { headers: { "x-fixture-ip": "192.0.2.90" } }), `${workspaceId}-missing-upstash`)).allowed, true);
+  } finally {
+    if (previousTrustedHeader === undefined) delete process.env.TRUSTED_CLIENT_IP_HEADER;
+    else process.env.TRUSTED_CLIENT_IP_HEADER = previousTrustedHeader;
+  }
   assert.equal(rateLimitClientIp(new Headers()), "unknown");
   assert.equal(rateLimitClientIp(new Headers({ "x-untrusted": "192.0.2.2" })), "unknown");
   const savedVercel = process.env.VERCEL;

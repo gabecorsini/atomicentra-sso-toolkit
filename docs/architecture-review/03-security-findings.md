@@ -1,15 +1,15 @@
 # Findings register
 
-All source anchors refer to the [baseline](https://github.com/gabecorsini/atomic-Entra-SAML-OIDC-testkit/tree/3216a1ad536fb27974a30f3afa6a02eb45c7b36f). Confidence describes the observed mechanism. Impact requiring database access, edge behavior or specific provider behavior is conditional.
+All source anchors refer to the private review baseline at commit `3216a1ad536fb27974a30f3afa6a02eb45c7b36f`. Confidence describes the observed mechanism. Impact requiring database access, edge behavior or specific provider behavior is conditional.
 
-| ID | Classification | Security severity / planning priority | Confidence |
-|---|---|---|---|
-| SEC-01 | Protocol enforcement defect | Medium / P0 | Confirmed in source and installed library |
-| SEC-02 | Credential minimization design weakness | Medium / P0 | Confirmed persistence path |
-| SEC-03 | Availability control defect | Medium / P1 | Confirmed decision ordering |
-| LAB-01 | Diagnostic correctness defect | Product P1 | Confirmed |
-| OPS-01 | Lifecycle reliability defect and logging weakness | Reliability P1 / disclosure Low | Confirmed |
-| ARC-01 | Key recovery design weakness | Architecture P1 | Confirmed envelope format, recovery unverified |
+| ID | Classification | Security severity / planning priority | Confidence | Status |
+|---|---|---|---|---|
+| SEC-01 | Protocol enforcement defect | Medium / P0 | Confirmed in source and installed library | Fixed ([PR #8](https://github.com/gabecorsini/atomicentra-sso-toolkit/pull/8)) |
+| SEC-02 | Credential minimization design weakness | Medium / P0 | Confirmed persistence path | Fixed (GitHub OAuth tokens no longer retained; stored tokens purged) |
+| SEC-03 | Availability control defect | Medium / P1 | Confirmed decision ordering | Fixed ([PR #8](https://github.com/gabecorsini/atomicentra-sso-toolkit/pull/8)) |
+| LAB-01 | Diagnostic correctness defect | Product P1 | Confirmed | Open/planned |
+| OPS-01 | Lifecycle reliability defect and logging weakness | Reliability P1 / disclosure Low | Confirmed | Fixed ([PR #8](https://github.com/gabecorsini/atomicentra-sso-toolkit/pull/8)) |
+| ARC-01 | Key recovery design weakness | Architecture P1 | Confirmed envelope format, recovery unverified | Open/planned (versioned key envelope + rotation) |
 
 ### SEC-01 · Require the response promised by the OIDC transaction
 

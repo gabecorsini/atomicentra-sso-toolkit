@@ -10,6 +10,12 @@ Earlier private pre-releases are not carried over. Public versioning starts at
 
 ## [Unreleased]
 
+### Security
+
+- Member OIDC callbacks require the promised authorization-code response, reject front-channel tokens, and keep PKCE, state, and nonce (SEC-01).
+- A known distributed rate-limit denial wins over a timeout or error in the other Upstash dimension (SEC-03).
+- Workspace inactivity warnings are stamped only after Resend accepts the submission, and failure logs record a sanitized error class without recipient addresses (OPS-01).
+
 ## [1.0.0] - TBD
 
 First public release of the AtomicEntra SSO Toolkit.
@@ -39,6 +45,12 @@ First public release of the AtomicEntra SSO Toolkit.
 - Dependency security fixes for high-severity npm audit findings.
 - GitHub OAuth tokens are not retained after sign-in. New account links store
   provider identifiers only.
+- Member OIDC sign-in requires authorization-code callbacks and rejects
+  front-channel tokens on a code-flow transaction.
+- Distributed rate-limit denials take precedence when the other Upstash
+  dimension times out or errors.
+- Workspace cleanup records an inactivity warning only after the email
+  provider accepts the submission, and logs a sanitized error class.
 - Verify CI scans the commit range for secrets.
 
 [Unreleased]: https://github.com/gabecorsini/atomicentra-sso-toolkit/compare/v1.0.0...HEAD

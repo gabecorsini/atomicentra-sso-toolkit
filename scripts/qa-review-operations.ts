@@ -18,11 +18,13 @@ async function main() {
   const outage = { status: "rejected", reason: new Error("offline") } as const;
   assert.deepEqual(distributedLimitDecision(allow, allow), { allowed: true });
   for (const unavailable of [timeout, outage]) {
-    assert.equal(distributedLimitDecision(unavailable, deny)?.allowed, false);
-    assert.equal(distributedLimitDecision(deny, unavailable)?.allowed, false);
+    assert.deepEqual(distributedLimitDecision(unavailable, deny), { allowed: false, reason: "Workspace rate limit exceeded" });
+    assert.deepEqual(distributedLimitDecision(deny, unavailable), { allowed: false, reason: "IP rate limit exceeded" });
     assert.equal(distributedLimitDecision(unavailable, allow), null);
+    assert.equal(distributedLimitDecision(allow, unavailable), null);
   }
   assert.equal(distributedLimitDecision(timeout, outage), null);
+  assert.equal(distributedLimitDecision(outage, timeout), null);
 
   const userId = crypto.randomUUID();
   const mailbox = "review-fixture@example.test";
@@ -86,8 +88,11 @@ async function main() {
     assert(await warningTime());
     assert.equal((await runCleanup()).warned, 0);
     assert.equal(submissions, 3);
-    assert(!JSON.stringify(warnings).includes(mailbox));
-    assert(!JSON.stringify(warnings).includes(process.env.RESEND_API_KEY));
+    const warningText = JSON.stringify(warnings);
+    assert(!warningText.includes(mailbox));
+    assert(!warningText.includes(process.env.RESEND_API_KEY));
+    assert(!warningText.includes("validation_error"));
+    assert(warningText.includes("WarningEmailSubmissionError"));
   } finally {
     globalThis.fetch = originalFetch;
     console.warn = originalWarn;
