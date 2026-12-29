@@ -33,8 +33,22 @@ interface SamlSummary {
   notOnOrAfter?: string;
   audienceRestriction?: string[];
   authnContextClassRef?: string;
+  authnInstant?: string;
+  sessionIndex?: string;
+  sessionNotOnOrAfter?: string;
   signatureSigned: boolean;
   attributes: Record<string, string[]>;
+}
+
+function storedSamlField(meta: JsonValue | null, key: string): string | null | undefined {
+  if (!meta || typeof meta !== "object" || Array.isArray(meta) || !(key in meta)) return undefined;
+  const value = meta[key];
+  return typeof value === "string" && value.trim() ? value : null;
+}
+
+function verifiedOrDecoded(meta: JsonValue | null, key: string, decoded?: string | null) {
+  const stored = storedSamlField(meta, key);
+  return stored !== undefined ? stored : decoded ?? null;
 }
 
 export const dynamic = "force-dynamic";
@@ -138,8 +152,6 @@ function parseSamlSummary(xml: string): SamlSummary {
     attributes[name].push(...values);
   });
 
-  const authnContextRaw = getFirstTagText(xml, "AuthnContextClassRef");
-
   return {
     issuer: getFirstTagText(xml, "Issuer"),
     subjectNameId: getFirstTagText(xml, "NameID"),
@@ -148,7 +160,10 @@ function parseSamlSummary(xml: string): SamlSummary {
       getFirstTagAttr(xml, "Conditions", "NotOnOrAfter") ??
       getFirstTagAttr(xml, "SubjectConfirmationData", "NotOnOrAfter"),
     audienceRestriction,
-    authnContextClassRef: authnContextRaw?.split(":").pop(),
+    authnContextClassRef: getFirstTagText(xml, "AuthnContextClassRef"),
+    authnInstant: getFirstTagAttr(xml, "AuthnStatement", "AuthnInstant"),
+    sessionIndex: getFirstTagAttr(xml, "AuthnStatement", "SessionIndex"),
+    sessionNotOnOrAfter: getFirstTagAttr(xml, "AuthnStatement", "SessionNotOnOrAfter"),
     signatureSigned: /<(?:\w+:)?Signature\b/i.test(xml),
     attributes,
   };
@@ -323,7 +338,10 @@ export default async function InspectorPage({ searchParams }: Props) {
         audienceRestriction: (samlSummary.audienceRestriction?.length
           ? samlSummary.audienceRestriction
           : (samlMeta as any)?.audience) ?? null,
-        authnContextClassRef: samlSummary.authnContextClassRef ?? (samlMeta as any)?.authnContextClassRef ?? null,
+        authnContextClassRef: verifiedOrDecoded(samlMeta, "authnContextClassRef", samlSummary.authnContextClassRef),
+        authnInstant: verifiedOrDecoded(samlMeta, "authnInstant", samlSummary.authnInstant),
+        sessionIndex: verifiedOrDecoded(samlMeta, "sessionIndex", samlSummary.sessionIndex),
+        sessionNotOnOrAfter: verifiedOrDecoded(samlMeta, "sessionNotOnOrAfter", samlSummary.sessionNotOnOrAfter),
       }
     : samlMeta
     ? {
@@ -333,7 +351,10 @@ export default async function InspectorPage({ searchParams }: Props) {
         notBefore: (samlMeta as any).notBefore ?? null,
         notOnOrAfter: (samlMeta as any).notOnOrAfter ?? null,
         audienceRestriction: (samlMeta as any).audience ?? null,
-        authnContextClassRef: (samlMeta as any).authnContextClassRef ?? null,
+        authnContextClassRef: storedSamlField(samlMeta, "authnContextClassRef") ?? null,
+        authnInstant: storedSamlField(samlMeta, "authnInstant") ?? null,
+        sessionIndex: storedSamlField(samlMeta, "sessionIndex") ?? null,
+        sessionNotOnOrAfter: storedSamlField(samlMeta, "sessionNotOnOrAfter") ?? null,
         attributes: {},
       }
     : null;
@@ -459,6 +480,9 @@ export default async function InspectorPage({ searchParams }: Props) {
                     value={mergedSummary?.audienceRestriction?.length ? (mergedSummary.audienceRestriction as string[]).join(", ") : "—"}
                   />
                   <SummaryRow label="AuthnContextClassRef" value={mergedSummary?.authnContextClassRef ?? "—"} />
+                  <SummaryRow label="AuthnInstant" value={mergedSummary?.authnInstant ?? "—"} />
+                  <SummaryRow label="SessionIndex" value={mergedSummary?.sessionIndex ?? "—"} />
+                  <SummaryRow label="SessionNotOnOrAfter" value={mergedSummary?.sessionNotOnOrAfter ?? "—"} />
                   <SummaryRow
                     label="Signature in decoded XML"
                     value={<span className="atomic-status" data-tone={mergedSummary?.signatureSigned ? undefined : "caution"}>

@@ -12,6 +12,7 @@ Earlier private pre-releases are not carried over. Public versioning starts at
 
 ### Fixed
 
+- Claims Inspector now reads AuthnInstant, AuthnContextClassRef, SessionIndex, and SessionNotOnOrAfter from the signature-verified SAML AuthnStatement, including encrypted assertions and namespaced Entra responses.
 - Homepage, sidebar, issue-template, and documentation Community links now point to the public repository at https://github.com/gabecorsini/atomicentra-sso-toolkit.
 
 ### Security
