@@ -18,7 +18,7 @@ boundaries.
 | Local verification | See the verification results below. Tests use disposable storage and synthetic providers. |
 | Hosted verification | Current service configuration, database migration state, invoices, quotas, cron logs, backup inventory, and live protocol behavior require operator evidence. Staging sign-in acceptance remains tracked separately. |
 
-[Production commit](https://github.com/gabecorsini/atomic-Entra-SAML-OIDC-testkit/tree/3216a1a) · [Staging commit](https://github.com/gabecorsini/atomic-Entra-SAML-OIDC-testkit/tree/77ac57e) · [Review fix](https://github.com/gabecorsini/atomic-Entra-SAML-OIDC-testkit/pull/23) · [Recovery issue](https://github.com/gabecorsini/atomic-Entra-SAML-OIDC-testkit/issues/21)
+Production commit `3216a1a` on the private review repository. Staging commit `77ac57e` on that same private repository. The later review fix landed as a private-repository pull request. Wrapping-key recovery remained an open private-repository issue.
 
 ## Findings and release work
 

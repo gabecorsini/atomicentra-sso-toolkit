@@ -85,8 +85,12 @@ export async function GET(
     const params = client.callbackParams(req.url);
     if (member && !params.error) {
       const query = req.nextUrl.searchParams;
-      const unexpected = ["id_token", "access_token", "token_type", "response"].some(key => query.has(key));
-      if (config.responseType !== "code" || !params.code || query.getAll("code").length !== 1 || query.getAll("state").length !== 1 || unexpected) {
+      const fragment = new URLSearchParams(req.nextUrl.hash.startsWith("#") ? req.nextUrl.hash.slice(1) : "");
+      const unexpected = ["id_token", "access_token", "token_type", "response"].some(
+        (key) => query.has(key) || fragment.has(key) || Boolean(params[key]),
+      );
+      if (config.responseType !== "code" || typeof params.code !== "string" || !params.code
+        || query.getAll("code").length !== 1 || query.getAll("state").length !== 1 || unexpected) {
         throw new Error("Unexpected OIDC callback response type. Start a fresh authorization code sign-in.");
       }
     }

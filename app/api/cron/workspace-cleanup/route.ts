@@ -102,8 +102,9 @@ export async function GET(req: NextRequest) {
           row.lastActiveAt ? eq(workspaces.lastActiveAt, row.lastActiveAt) : isNull(workspaces.lastActiveAt),
         ));
       warned += result.rowsAffected;
-    } catch {
-      console.warn("[workspace-cleanup] Warning email submission or persistence failed");
+    } catch (err) {
+      const errorClass = err instanceof Error && err.name ? err.name : "UnknownError";
+      console.warn(`[workspace-cleanup] Warning email submission or persistence failed (${errorClass})`);
     }
   }
 
