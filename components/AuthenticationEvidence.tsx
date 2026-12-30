@@ -1,3 +1,5 @@
+import { samlAcrNotApplicable } from "@/lib/authentication-evidence";
+
 type Evidence = {
   source?: string; roles?: unknown; groups?: unknown; groupOverage?: boolean;
   amr?: unknown; acr?: unknown; authTime?: unknown; issuedAt?: unknown; expiresAt?: unknown;
@@ -12,6 +14,12 @@ function display(value: unknown) {
   if (typeof value === "boolean") return value ? "Yes" : "No";
   return typeof value === "string" ? value : JSON.stringify(value);
 }
+function acrObservation(authentication: Evidence) {
+  if (authentication.source === "Verified SAML assertion" && (authentication.acr === null || authentication.acr === undefined)) {
+    return samlAcrNotApplicable;
+  }
+  return authentication.acr;
+}
 function timestamp(value: unknown) {
   return typeof value === "number" && Number.isFinite(value) ? new Date(value * 1000).toISOString() : value;
 }
@@ -21,7 +29,7 @@ export function AuthenticationEvidence({ authentication, access }: { authenticat
   const rows: [string, unknown][] = [];
   if (authentication) rows.push(
     ["Evidence source", authentication.source], ["Roles received", authentication.roles], ["Groups received", authentication.groups],
-    ["Group overage indicated", authentication.groupOverage], ["Authentication methods (amr)", authentication.amr], ["Authentication context (acr/acrs)", authentication.acr],
+    ["Group overage indicated", authentication.groupOverage], ["Authentication methods (amr)", authentication.amr], ["Authentication context (acr/acrs)", acrObservation(authentication)],
     ["Authentication time", timestamp(authentication.authTime)], ["Token issued", timestamp(authentication.issuedAt)], ["Token expires", timestamp(authentication.expiresAt)],
     ["SAML authentication context", authentication.samlContext], ["SAML valid from", authentication.samlNotBefore], ["SAML valid until", authentication.samlNotOnOrAfter],
   );

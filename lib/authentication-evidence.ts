@@ -10,17 +10,30 @@ export function identityClaimValues(claims: Record<string, unknown>) {
   };
 }
 
+export const samlAcrNotApplicable = "Not applicable (SAML uses AuthnContextClassRef)";
+
+function samlMetaString(samlMeta: Record<string, unknown> | undefined, key: string) {
+  const value = samlMeta?.[key];
+  return typeof value === "string" && value.trim() ? value : null;
+}
+
 export function authenticationEvidence(claims: Record<string, unknown>, samlMeta?: Record<string, unknown>) {
   const { roles, groups, groupOverage } = identityClaimValues(claims);
+  const saml = Boolean(samlMeta);
   return {
     roles: roles ?? [],
     groups: groups ?? [],
     groupOverage,
-    amr: claims.amr ?? null, acr: claims.acr ?? claims.acrs ?? null,
-    authTime: claims.auth_time ?? samlMeta?.authnInstant ?? null, issuedAt: claims.iat ?? null, expiresAt: claims.exp ?? null,
+    amr: claims.amr ?? null,
+    acr: saml ? samlAcrNotApplicable : (claims.acr ?? claims.acrs ?? null),
+    authTime: claims.auth_time ?? samlMeta?.authnInstant ?? null,
+    issuedAt: saml ? samlMetaString(samlMeta, "assertionIssueInstant") : (claims.iat ?? null),
+    expiresAt: saml
+      ? (samlMetaString(samlMeta, "notOnOrAfter") ?? samlMetaString(samlMeta, "subjectNotOnOrAfter"))
+      : (claims.exp ?? null),
     samlContext: samlMeta?.authnContextClassRef ?? null,
     samlNotBefore: samlMeta?.notBefore ?? null, samlNotOnOrAfter: samlMeta?.notOnOrAfter ?? null,
-    source: samlMeta ? "Verified SAML assertion" : "Verified OIDC ID token",
+    source: saml ? "Verified SAML assertion" : "Verified OIDC ID token",
     conditionalAccess: "Policy evaluation is available in the provider's sign-in logs. These claims describe the evidence returned to this app.",
   };
 }
