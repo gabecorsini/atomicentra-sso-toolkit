@@ -189,7 +189,7 @@ existing elevated-session expiry separately from fresh sign-in behavior.
 
 ### H16 — Groups, MFA, and Conditional Access
 
-- [ ] Compare ordinary and MFA-required sign-ins and inspect `amr`, `acr/acrs`, `auth_time`, or SAML AuthnContext when returned.
+- [ ] Compare ordinary and MFA-required sign-ins and inspect `amr`, `acr/acrs`, `auth_time`, or SAML AuthnContext when returned. For SAML, `acr/acrs` is not applicable; use AuthnContextClassRef, Assertion IssueInstant, and Conditions or SubjectConfirmation expiry.
 - [ ] Locate matching Entra sign-in logs by user, application, time, and any recorded provider correlation ID. Inspect Authentication Details and Conditional Access.
 - [ ] If a group-overage test user is available, confirm the toolkit identifies the indicator and explains that the full list needs a separate provider lookup.
 

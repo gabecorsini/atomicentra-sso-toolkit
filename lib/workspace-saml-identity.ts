@@ -67,12 +67,20 @@ export type SamlAuthnStatement = {
   authnContextClassRef: string | null;
 };
 
+export type SamlAssertionTimes = {
+  assertionIssueInstant: string | null;
+  conditionsNotOnOrAfter: string | null;
+  subjectNotOnOrAfter: string | null;
+};
+
 const emptyAuthnStatement: SamlAuthnStatement = {
   authnInstant: null,
   sessionIndex: null,
   sessionNotOnOrAfter: null,
   authnContextClassRef: null,
 };
+
+const bearerConfirmation = "urn:oasis:names:tc:SAML:2.0:cm:bearer";
 
 /** Read AuthnStatement fields from a signature-verified assertion only. */
 export function extractSamlAuthnStatement(assertionXml: string): SamlAuthnStatement {
@@ -87,6 +95,28 @@ export function extractSamlAuthnStatement(assertionXml: string): SamlAuthnStatem
     sessionIndex: attributeValue(statement, "SessionIndex"),
     sessionNotOnOrAfter: attributeValue(statement, "SessionNotOnOrAfter"),
     authnContextClassRef: classRef ? elementText(classRef) : null,
+  };
+}
+
+function bearerSubjectNotOnOrAfter(assertion: Element) {
+  const subject = optionalDirectChild(assertion, assertionNamespace, "Subject");
+  if (!subject) return null;
+  const confirmations = directChildren(subject, assertionNamespace, "SubjectConfirmation");
+  const bearer = confirmations.find((confirmation) => attributeValue(confirmation, "Method") === bearerConfirmation)
+    ?? (confirmations.length === 1 ? confirmations[0] : null);
+  if (!bearer) return null;
+  const data = optionalDirectChild(bearer, assertionNamespace, "SubjectConfirmationData");
+  return data ? attributeValue(data, "NotOnOrAfter") : null;
+}
+
+/** Read IssueInstant and expiry from a signature-verified assertion only. */
+export function extractSamlAssertionTimes(assertionXml: string): SamlAssertionTimes {
+  const assertion = parseRoot(assertionXml, assertionNamespace, "Assertion");
+  const conditions = optionalDirectChild(assertion, assertionNamespace, "Conditions");
+  return {
+    assertionIssueInstant: attributeValue(assertion, "IssueInstant"),
+    conditionsNotOnOrAfter: conditions ? attributeValue(conditions, "NotOnOrAfter") : null,
+    subjectNotOnOrAfter: bearerSubjectNotOnOrAfter(assertion),
   };
 }
 
@@ -174,7 +204,8 @@ export async function verifyWorkspaceSamlAssertion(input: {
   }
 
   const authn = extractSamlAuthnStatement(assertion);
-  if (!member) return { extracted, identity: null, authn };
+  const times = extractSamlAssertionTimes(assertion);
+  if (!member) return { extracted, identity: null, authn, times };
   const objectId = firstString(attributes["http://schemas.microsoft.com/identity/claims/objectidentifier"]);
   const persistentNameId = fields.format === "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent"
     ? firstString(fields.nameId) : undefined;
@@ -189,5 +220,6 @@ export async function verifyWorkspaceSamlAssertion(input: {
       roles: stringRoles(attributes["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"]),
     },
     authn,
+    times,
   };
 }

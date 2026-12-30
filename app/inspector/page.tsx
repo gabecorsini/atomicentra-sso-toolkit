@@ -36,6 +36,7 @@ interface SamlSummary {
   authnInstant?: string;
   sessionIndex?: string;
   sessionNotOnOrAfter?: string;
+  assertionIssueInstant?: string;
   signatureSigned: boolean;
   attributes: Record<string, string[]>;
 }
@@ -124,6 +125,12 @@ function getFirstTagAttr(xml: string, tagName: string, attr: string): string | u
   return attrMatch?.[2];
 }
 
+function getAssertionIssueInstant(xml: string): string | undefined {
+  const tagMatch = xml.match(/<(?:\w+:)?Assertion\b[^>]*>/i)?.[0];
+  if (!tagMatch) return undefined;
+  return tagMatch.match(/IssueInstant=(["'])(.*?)\1/i)?.[2];
+}
+
 function parseSamlSummary(xml: string): SamlSummary {
   const audienceRestriction = Array.from(
     xml.matchAll(/<(?:\w+:)?Audience\b[^>]*>([\s\S]*?)<\/(?:\w+:)?Audience>/gi)
@@ -164,6 +171,7 @@ function parseSamlSummary(xml: string): SamlSummary {
     authnInstant: getFirstTagAttr(xml, "AuthnStatement", "AuthnInstant"),
     sessionIndex: getFirstTagAttr(xml, "AuthnStatement", "SessionIndex"),
     sessionNotOnOrAfter: getFirstTagAttr(xml, "AuthnStatement", "SessionNotOnOrAfter"),
+    assertionIssueInstant: getAssertionIssueInstant(xml),
     signatureSigned: /<(?:\w+:)?Signature\b/i.test(xml),
     attributes,
   };
@@ -342,6 +350,7 @@ export default async function InspectorPage({ searchParams }: Props) {
         authnInstant: verifiedOrDecoded(samlMeta, "authnInstant", samlSummary.authnInstant),
         sessionIndex: verifiedOrDecoded(samlMeta, "sessionIndex", samlSummary.sessionIndex),
         sessionNotOnOrAfter: verifiedOrDecoded(samlMeta, "sessionNotOnOrAfter", samlSummary.sessionNotOnOrAfter),
+        assertionIssueInstant: verifiedOrDecoded(samlMeta, "assertionIssueInstant", samlSummary.assertionIssueInstant),
       }
     : samlMeta
     ? {
@@ -355,6 +364,7 @@ export default async function InspectorPage({ searchParams }: Props) {
         authnInstant: storedSamlField(samlMeta, "authnInstant") ?? null,
         sessionIndex: storedSamlField(samlMeta, "sessionIndex") ?? null,
         sessionNotOnOrAfter: storedSamlField(samlMeta, "sessionNotOnOrAfter") ?? null,
+        assertionIssueInstant: storedSamlField(samlMeta, "assertionIssueInstant") ?? null,
         attributes: {},
       }
     : null;
@@ -472,6 +482,7 @@ export default async function InspectorPage({ searchParams }: Props) {
               <DetailSection title="SAML Summary">
                 <div>
                   <SummaryRow label="Issuer" value={mergedSummary?.issuer ?? "—"} />
+                  <SummaryRow label="Assertion IssueInstant" value={mergedSummary?.assertionIssueInstant ?? "—"} />
                   <SummaryRow label="Subject NameID" value={mergedSummary?.subjectNameId ?? "—"} />
                   <SummaryRow label="NotBefore" value={mergedSummary?.notBefore ?? "—"} />
                   <SummaryRow label="NotOnOrAfter" value={mergedSummary?.notOnOrAfter ?? "—"} />
