@@ -181,7 +181,9 @@ export async function POST(
     samlMeta = {
       nameID: nameId ?? null,
       notBefore: conditions?.notBefore ?? null,
-      notOnOrAfter: conditions?.notOnOrAfter ?? null,
+      notOnOrAfter: result.times.conditionsNotOnOrAfter ?? conditions?.notOnOrAfter ?? null,
+      subjectNotOnOrAfter: result.times.subjectNotOnOrAfter,
+      assertionIssueInstant: result.times.assertionIssueInstant,
       audience: Array.isArray(audience) ? audience : audience ? [audience] : null,
       authnContextClassRef: result.authn.authnContextClassRef,
       authnInstant: result.authn.authnInstant,

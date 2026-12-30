@@ -12,6 +12,7 @@ Earlier private pre-releases are not carried over. Public versioning starts at
 
 ### Fixed
 
+- Claims Inspector now shows SAML Token issued from the signature-verified Assertion IssueInstant and Token expires from Conditions NotOnOrAfter, falling back to the bearer SubjectConfirmationData NotOnOrAfter. The acr/acrs row is marked not applicable for SAML, and Assertion IssueInstant appears in the SAML summary.
 - Claims Inspector now reads AuthnInstant, AuthnContextClassRef, SessionIndex, and SessionNotOnOrAfter from the signature-verified SAML AuthnStatement, including encrypted assertions and namespaced Entra responses.
 - The homepage decoder now reads JWT and SAML payloads as UTF-8, so names and claim values with non-ASCII characters display correctly.
 - Homepage, sidebar, issue-template, and documentation Community links now point to the public repository at https://github.com/gabecorsini/atomicentra-sso-toolkit.
